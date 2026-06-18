@@ -1,0 +1,53 @@
+TCP FLAGS REFERENCE
+===================
+
+FLAG  | FULL NAME              | HEX   | PURPOSE
+------|------------------------|-------|--------------------------------------------------
+SYN   | Synchronize            | 0x002 | Initiates a connection. Used in steps 1 and 2 of the 3-way handshake.
+ACK   | Acknowledge            | 0x010 | Confirms receipt of data. Present in almost all packets after handshake.
+FIN   | Finish                 | 0x001 | Gracefully terminates a connection (4-way teardown).
+RST   | Reset                  | 0x004 | Abruptly closes a connection. Sent when port is closed or error occurs.
+PSH   | Push                   | 0x008 | Tells receiver to deliver data immediately without buffering.
+URG   | Urgent                 | 0x020 | Marks data as urgent — receiver processes it immediately.
+ECE   | ECN Echo               | 0x040 | Indicates network congestion (Explicit Congestion Notification).
+CWR   | Congestion Window Reduced | 0x080 | Sender reduced its congestion window in response to ECN.
+
+
+COMMON FLAG COMBINATIONS
+=========================
+
+SYN                → Step 1 of 3-way handshake (connection request)
+SYN + ACK          → Step 2 of 3-way handshake (server response)
+ACK                → Step 3 of handshake + all data acknowledgements
+PSH + ACK          → Data transfer with immediate delivery
+FIN + ACK          → Connection teardown (graceful close)
+RST + ACK          → Abrupt connection termination
+RST                → Port closed / connection refused
+
+
+HANDSHAKE SEQUENCE
+==================
+
+Normal connection establishment (3-way):
+  Client → Server : SYN
+  Server → Client : SYN + ACK
+  Client → Server : ACK
+  [Connection established — data transfer begins]
+
+Normal connection teardown (4-way):
+  Sender → Receiver : FIN + ACK
+  Receiver → Sender : ACK
+  Receiver → Sender : FIN + ACK
+  Sender → Receiver : ACK
+  [Connection closed]
+
+
+SECURITY RELEVANCE
+==================
+
+SYN packets with no ACK reply  → SYN Flood (DoS attack)
+RST after SYN                  → Port is closed (port scanner result)
+SYN+ACK after SYN              → Port is open (port scanner result)
+RST mid-session                → TCP Reset attack (forged RST)
+Very high ACK-only volume      → Data exfiltration or tunneling
+URG flag set                   → Unusual — inspect payload carefully
